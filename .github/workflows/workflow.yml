@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-chakracore:
+    runs-on: windows-2019
+
+    steps:
+      - name: Checkout ChakraCore
+        uses: actions/checkout@v3
+
+      - name: Setup VS2015 x64_x86 Cross Tools Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          toolset: 14.0
+          arch: x64_x86
+
+      - name: Build ChakraCore (x86)
+        run: |
+          cmd /c "build.bat /p:Platform=x86 /p:Configuration=Release"
+          
+      - name: Setup VS2015 x64_arm Cross Tools Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          toolset: 14.0
+          arch: x64_arm
+
+      - name: Build ChakraCore (ARM)
+        run: |
+          cmd /c "build.bat /p:Platform=ARM /p:Configuration=Release"
+
+      - name: Upload Output Libraries
+        uses: actions/upload-artifact@v3
+        with:
+          name: Chakra-Libraries
+          path: |
+            Build/VcBuild/bin/x86_release/ChakraCore.lib
+            Build/VcBuild/bin/arm_release/ChakraCore.lib
